@@ -1,0 +1,70 @@
+<div class="min-h-screen bg-zinc-950 text-white flex items-center justify-center p-6">
+  <div class="w-full max-w-md rounded-2xl border border-zinc-800 bg-zinc-900 p-6 shadow-xl">
+    <h1 class="text-3xl font-bold">Criar conta</h1>
+    <p class="mt-2 text-sm text-zinc-400">Cadastre-se para começar.</p>
+
+    <form class="mt-6 space-y-4" [formGroup]="form" (ngSubmit)="submit()">
+      <div>
+        <label class="mb-1 block text-sm text-zinc-300">Usuário</label>
+        <input
+          type="text"
+          formControlName="username"
+          class="w-full rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-3 outline-none focus:border-zinc-500"
+          placeholder="Seu usuário"
+        />
+      </div>
+
+      <div>
+        <label class="mb-1 block text-sm text-zinc-300">E-mail</label>
+        <input
+          type="email"
+          formControlName="email"
+          class="w-full rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-3 outline-none focus:border-zinc-500"
+          placeholder="seuemail@exemplo.com"
+        />
+        @if (form.controls.email.touched && form.controls.email.invalid) {
+          <p class="mt-1 text-sm text-red-400">Informe um e-mail válido.</p>
+        }
+      </div>
+
+      <div>
+        <label class="mb-1 block text-sm text-zinc-300">Senha</label>
+        <input
+          type="password"
+          formControlName="password"
+          class="w-full rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-3 outline-none focus:border-zinc-500"
+          placeholder="Mínimo 6 caracteres"
+        />
+      </div>
+
+      <div>
+        <label class="mb-1 block text-sm text-zinc-300">Confirmar senha</label>
+        <input
+          type="password"
+          formControlName="password2"
+          class="w-full rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-3 outline-none focus:border-zinc-500"
+          placeholder="Repita a senha"
+        />
+      </div>
+
+      @if (authService.error()) {
+        <div class="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+          {{ authService.error() }}
+        </div>
+      }
+
+      <button
+        type="submit"
+        [disabled]="authService.loading()"
+        class="w-full rounded-xl bg-white px-4 py-3 font-semibold text-black transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        {{ authService.loading() ? 'Criando conta...' : 'Criar conta' }}
+      </button>
+    </form>
+
+    <p class="mt-6 text-sm text-zinc-400">
+      Já tem conta?
+      <a routerLink="/login" class="font-medium text-white underline">Entrar</a>
+    </p>
+  </div>
+</div>

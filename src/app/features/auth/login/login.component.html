@@ -1,0 +1,53 @@
+<div class="min-h-screen bg-zinc-950 text-white flex items-center justify-center p-6">
+  <div class="w-full max-w-md rounded-2xl border border-zinc-800 bg-zinc-900 p-6 shadow-xl">
+    <h1 class="text-3xl font-bold">Entrar</h1>
+    <p class="mt-2 text-sm text-zinc-400">Acesse sua conta para continuar.</p>
+
+    <form class="mt-6 space-y-4" [formGroup]="form" (ngSubmit)="submit()">
+      <div>
+        <label class="mb-1 block text-sm text-zinc-300">Email</label>
+        <input
+          type="text"
+          formControlName="email"
+          class="w-full rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-3 outline-none focus:border-zinc-500"
+          placeholder="Seu usuário"
+        />
+        @if (form.controls.email.touched && form.controls.email.invalid) {
+          <p class="mt-1 text-sm text-red-400">Informe o Email.</p>
+        }
+      </div>
+
+      <div>
+        <label class="mb-1 block text-sm text-zinc-300">Senha</label>
+        <input
+          type="password"
+          formControlName="password"
+          class="w-full rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-3 outline-none focus:border-zinc-500"
+          placeholder="Sua senha"
+        />
+        @if (form.controls.password.touched && form.controls.password.invalid) {
+          <p class="mt-1 text-sm text-red-400">Informe a senha.</p>
+        }
+      </div>
+
+      @if (authService.error()) {
+        <div class="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+          {{ authService.error() }}
+        </div>
+      }
+
+      <button
+        type="submit"
+        [disabled]="authService.loading()"
+        class="w-full rounded-xl bg-white px-4 py-3 font-semibold text-black transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        {{ authService.loading() ? 'Entrando...' : 'Entrar' }}
+      </button>
+    </form>
+
+    <p class="mt-6 text-sm text-zinc-400">
+      Não tem conta?
+      <a routerLink="/register" class="font-medium text-white underline">Criar conta</a>
+    </p>
+  </div>
+</div>

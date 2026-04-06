@@ -1,0 +1,13 @@
+services:
+  angular:
+    build: .
+    ports:
+      - "4200:80"
+    env_file:
+      - .env
+    networks:
+      - aguiar-network
+
+networks:
+  aguiar-network:
+    driver: bridge
