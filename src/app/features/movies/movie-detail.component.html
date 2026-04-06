@@ -1,0 +1,131 @@
+<div class="min-h-screen bg-zinc-950 text-white">
+  @if (loading()) {
+    <div class="mx-auto max-w-6xl p-6">
+      <div class="py-16 text-center text-zinc-400">Carregando detalhes do filme...</div>
+    </div>
+  } @else if (error()) {
+    <div class="mx-auto max-w-6xl p-6">
+      <div class="rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-red-300">
+        {{ error() }}
+      </div>
+
+      <a
+        routerLink="/movies"
+        class="mt-4 inline-flex rounded-xl border border-zinc-700 px-4 py-2 text-sm text-zinc-200 hover:bg-zinc-800"
+      >
+        Voltar
+      </a>
+    </div>
+  } @else if (movie()) {
+    <div>
+      @if (backdropUrl()) {
+        <div class="relative h-[320px] w-full overflow-hidden md:h-[420px]">
+          <img
+            [src]="backdropUrl()!"
+            [alt]="title()"
+            class="h-full w-full object-cover opacity-40"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/70 to-transparent"></div>
+        </div>
+      }
+
+      <div class="relative mx-auto -mt-24 max-w-6xl px-6 pb-12">
+        <div class="grid gap-8 md:grid-cols-[320px_1fr]">
+          <div class="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900 shadow-2xl">
+            <img
+              [src]="posterUrl()"
+              [alt]="title()"
+              class="h-full w-full object-cover"
+            />
+          </div>
+
+          <div class="pt-8">
+            <a
+              routerLink="/movies"
+              class="mb-4 inline-flex rounded-xl border border-zinc-700 px-4 py-2 text-sm text-zinc-200 hover:bg-zinc-800"
+            >
+              ← Voltar para filmes
+            </a>
+
+            <h1 class="text-3xl font-bold md:text-5xl">
+              {{ title() }}
+            </h1>
+
+            @if (movie()?.tagline) {
+              <p class="mt-3 text-lg italic text-zinc-400">
+                {{ movie()?.tagline }}
+              </p>
+            }
+
+            <div class="mt-6 flex flex-wrap gap-3 text-sm text-zinc-300">
+              <span class="rounded-full border border-zinc-700 px-4 py-2">
+                Lançamento: {{ releaseDate() }}
+              </span>
+
+              @if (movie()?.runtime) {
+                <span class="rounded-full border border-zinc-700 px-4 py-2">
+                  Duração: {{ movie()?.runtime }} min
+                </span>
+              }
+
+              @if (movie()?.vote_average) {
+                <span class="rounded-full border border-zinc-700 px-4 py-2">
+                  Nota: {{ movie()?.vote_average?.toFixed(1) }}
+                </span>
+              }
+
+              @if (movie()?.status) {
+                <span class="rounded-full border border-zinc-700 px-4 py-2">
+                  Status: {{ movie()?.status }}
+                </span>
+              }
+            </div>
+
+            @if (movie()?.genres?.length) {
+              <div class="mt-6 flex flex-wrap gap-2">
+                @for (genre of movie()?.genres ?? []; track genre.id) {
+                  <span class="rounded-full bg-zinc-800 px-4 py-2 text-sm text-zinc-200">
+                    {{ genre.name }}
+                  </span>
+                }
+              </div>
+            }
+
+            <div class="mt-8">
+              <h2 class="text-xl font-semibold">Sinopse</h2>
+              <p class="mt-3 max-w-3xl leading-7 text-zinc-300">
+                {{ movie()?.overview || 'Sem sinopse disponível.' }}
+              </p>
+            </div>
+
+            @if (movie()?.production_companies?.length) {
+              <div class="mt-8">
+                <h2 class="text-xl font-semibold">Produtoras</h2>
+                <div class="mt-3 flex flex-wrap gap-2">
+                  @for (company of movie()?.production_companies ?? []; track company.id) {
+                    <span class="rounded-full border border-zinc-700 px-4 py-2 text-sm text-zinc-300">
+                      {{ company.name }}
+                    </span>
+                  }
+                </div>
+              </div>
+            }
+
+            @if (movie()?.homepage) {
+              <div class="mt-8">
+                <a
+                  [href]="movie()?.homepage"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex rounded-xl bg-white px-5 py-3 text-sm font-semibold text-black transition hover:opacity-90"
+                >
+                  Site oficial
+                </a>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

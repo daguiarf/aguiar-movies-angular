@@ -33,3 +33,19 @@ export interface GenreListResponse {
   genres?: Genre[];
   results?: Genre[];
 }
+
+export interface ProductionCompany {
+  id: number;
+  name: string;
+  logo_path?: string | null;
+  origin_country?: string;
+}
+
+export interface MovieDetail extends ContentItem {
+  runtime?: number;
+  tagline?: string;
+  homepage?: string;
+  status?: string;
+  genres?: Genre[];
+  production_companies?: ProductionCompany[];
+}

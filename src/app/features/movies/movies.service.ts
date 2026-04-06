@@ -7,6 +7,7 @@ import { apiEndpoints } from '../../core/config/api.config';
 import {
   ContentItem,
   Genre,
+  MovieDetail,
   PaginatedResponse,
 } from '../../domain/models/content.models';
 
@@ -15,10 +16,13 @@ export class MoviesService {
   private api = inject(ApiService);
 
   movies = signal<ContentItem[]>([]);
+  movieDetail = signal<MovieDetail | null>(null);
   genres = signal<Genre[]>([]);
   loading = signal(false);
   loadingGenres = signal(false);
+  loadingDetail = signal(false);
   error = signal<string | null>(null);
+  detailError = signal<string | null>(null);
   page = signal(1);
   totalPages = signal(1);
   selectedGenreIds = signal<number[]>([]);
@@ -72,6 +76,32 @@ export class MoviesService {
         finalize(() => this.loading.set(false))
       )
       .subscribe();
+  }
+
+  loadDetail(id: number | string) {
+    this.loadingDetail.set(true);
+    this.detailError.set(null);
+    this.movieDetail.set(null);
+
+    this.api
+      .get<MovieDetail>(apiEndpoints.movies.detail(id))
+      .pipe(
+        tap((data) => {
+          this.movieDetail.set(data);
+        }),
+        catchError((error) => {
+          console.error('Erro ao carregar detalhe do filme', error);
+          this.detailError.set('Não foi possível carregar os detalhes do filme.');
+          return of(null);
+        }),
+        finalize(() => this.loadingDetail.set(false))
+      )
+      .subscribe();
+  }
+
+  clearDetail() {
+    this.movieDetail.set(null);
+    this.detailError.set(null);
   }
 
   toggleGenre(genreId: number) {
