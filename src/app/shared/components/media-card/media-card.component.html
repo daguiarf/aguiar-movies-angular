@@ -1,0 +1,30 @@
+<a
+  [routerLink]="detailLink()"
+  class="group block overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900 shadow-lg transition hover:-translate-y-1 hover:border-zinc-700"
+>
+  <div class="aspect-[2/3] overflow-hidden bg-zinc-800">
+    <img
+      [src]="imageUrl()"
+      [alt]="title()"
+      class="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+    />
+  </div>
+
+  <div class="p-4">
+    <h3 class="line-clamp-1 text-sm font-semibold text-white">
+      {{ title() }}
+    </h3>
+
+    @if (subtitle()) {
+      <p class="mt-1 text-xs text-zinc-400">
+        {{ subtitle() }}
+      </p>
+    }
+
+    @if (item.vote_average) {
+      <p class="mt-2 text-xs text-zinc-300">
+        Nota: {{ item.vote_average.toFixed(1) }}
+      </p>
+    }
+  </div>
+</a>

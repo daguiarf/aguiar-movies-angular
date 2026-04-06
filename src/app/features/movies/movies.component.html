@@ -1,0 +1,88 @@
+<div class="min-h-screen bg-zinc-950 text-white">
+  <div class="mx-auto max-w-7xl p-6">
+    <div class="mb-8">
+      <h1 class="text-3xl font-bold">Filmes populares</h1>
+      <p class="mt-2 text-sm text-zinc-400">
+        Explore os filmes mais populares e filtre por gênero.
+      </p>
+    </div>
+
+    <div class="mb-6">
+      <div class="mb-3 flex items-center justify-between gap-3">
+        <h2 class="text-lg font-semibold">Gêneros</h2>
+
+        @if (service.selectedGenreIds().length) {
+          <button
+            type="button"
+            (click)="service.clearGenres()"
+            class="rounded-xl border border-zinc-700 px-3 py-2 text-sm text-zinc-200 hover:bg-zinc-800"
+          >
+            Limpar filtros
+          </button>
+        }
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        @for (genre of service.genres(); track genre.id) {
+          <button
+            type="button"
+            (click)="service.toggleGenre(genre.id)"
+            class="rounded-full border px-4 py-2 text-sm transition"
+            [class.border-white]="service.selectedGenreIds().includes(genre.id)"
+            [class.bg-white]="service.selectedGenreIds().includes(genre.id)"
+            [class.text-black]="service.selectedGenreIds().includes(genre.id)"
+            [class.border-zinc-700]="!service.selectedGenreIds().includes(genre.id)"
+            [class.text-zinc-200]="!service.selectedGenreIds().includes(genre.id)"
+            [class.hover:bg-zinc-800]="!service.selectedGenreIds().includes(genre.id)"
+          >
+            {{ genre.name }}
+          </button>
+        }
+      </div>
+    </div>
+
+    @if (service.loading()) {
+      <div class="py-16 text-center text-zinc-400">
+        Carregando filmes...
+      </div>
+    } @else if (service.error()) {
+      <div class="rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-red-300">
+        {{ service.error() }}
+      </div>
+    } @else if (!service.movies().length) {
+      <div class="rounded-2xl border border-zinc-800 bg-zinc-900 p-8 text-center text-zinc-400">
+        Nenhum filme encontrado.
+      </div>
+    } @else {
+      <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+        @for (movie of service.movies(); track trackById($index, movie)) {
+          <app-media-card [item]="movie" />
+        }
+      </div>
+
+      <div class="mt-8 flex items-center justify-center gap-3">
+        <button
+          type="button"
+          (click)="service.prevPage()"
+          [disabled]="service.page() <= 1 || service.loading()"
+          class="rounded-xl border border-zinc-700 px-4 py-2 text-sm text-zinc-200 hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          Anterior
+        </button>
+
+        <span class="text-sm text-zinc-400">
+          Página {{ service.page() }} de {{ service.totalPages() }}
+        </span>
+
+        <button
+          type="button"
+          (click)="service.nextPage()"
+          [disabled]="service.page() >= service.totalPages() || service.loading()"
+          class="rounded-xl border border-zinc-700 px-4 py-2 text-sm text-zinc-200 hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          Próxima
+        </button>
+      </div>
+    }
+  </div>
+</div>
