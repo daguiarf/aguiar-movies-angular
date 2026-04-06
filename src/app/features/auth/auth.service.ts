@@ -18,9 +18,28 @@ export class AuthService {
   loading = signal(false);
   error = signal<string | null>(null);
   isAuthenticated = signal<boolean>(this.hasToken());
+  currentUser = signal<{ id: number; username: string; email: string } | null>(this.loadStoredUser());
 
   private hasToken(): boolean {
     return !!localStorage.getItem('access_token');
+  }
+
+  private loadStoredUser(): { id: number; username: string; email: string } | null {
+    try {
+      const raw = localStorage.getItem('current_user');
+      return raw ? JSON.parse(raw) : null;
+    } catch { return null; }
+  }
+
+  private saveUserContext(tokens: AuthTokens): void {
+    localStorage.setItem('access_token', tokens.access);
+    localStorage.setItem('refresh_token', tokens.refresh);
+    try {
+      const payload = JSON.parse(atob(tokens.access.split('.')[1]));
+      const user = { id: payload.user_id, username: payload.username, email: payload.email };
+      localStorage.setItem('current_user', JSON.stringify(user));
+      this.currentUser.set(user);
+    } catch { /* ignore */ }
   }
 
   login(payload: LoginPayload) {
@@ -29,8 +48,7 @@ export class AuthService {
 
     return this.http.post<AuthTokens>(apiEndpoints.auth.login, payload).pipe(
       tap((tokens) => {
-        localStorage.setItem('access_token', tokens.access);
-        localStorage.setItem('refresh_token', tokens.refresh);
+        this.saveUserContext(tokens);
         this.isAuthenticated.set(true);
         this.router.navigate(['/movies']);
       }),
@@ -78,7 +96,9 @@ export class AuthService {
   logout() {
     localStorage.removeItem('access_token');
     localStorage.removeItem('refresh_token');
+    localStorage.removeItem('current_user');
     this.isAuthenticated.set(false);
+    this.currentUser.set(null);
     this.router.navigate(['/login']);
   }
 

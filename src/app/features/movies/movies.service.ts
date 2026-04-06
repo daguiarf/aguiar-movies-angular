@@ -48,7 +48,7 @@ export class MoviesService {
       .subscribe();
   }
 
-  load(page = 1) {
+  load(page = 1, append = false) {
     this.loading.set(true);
     this.error.set(null);
 
@@ -63,7 +63,12 @@ export class MoviesService {
       .get<PaginatedResponse<ContentItem>>(apiEndpoints.movies.popular, { params })
       .pipe(
         tap((data) => {
-          this.movies.set(data.results ?? []);
+          const incoming = data.results ?? [];
+          if (append) {
+            this.movies.update((existing) => [...existing, ...incoming]);
+          } else {
+            this.movies.set(incoming);
+          }
           this.page.set(data.page ?? page);
           this.totalPages.set(data.total_pages ?? 1);
         }),
@@ -118,19 +123,18 @@ export class MoviesService {
   }
 
   nextPage() {
-    const currentPage = this.page();
-    const totalPages = this.totalPages();
-
-    if (currentPage < totalPages) {
-      this.load(currentPage + 1);
+    const current = this.page();
+    if (current < this.totalPages()) {
+      this.load(current + 1, true);
     }
   }
 
   prevPage() {
-    const currentPage = this.page();
+    const current = this.page();
+    if (current > 1) this.load(current - 1);
+  }
 
-    if (currentPage > 1) {
-      this.load(currentPage - 1);
-    }
+  get hasMore(): boolean {
+    return this.page() < this.totalPages();
   }
 }

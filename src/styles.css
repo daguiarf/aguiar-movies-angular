@@ -1,1 +1,194 @@
 @import "tailwindcss";
+@import "primeicons/primeicons.css";
+
+:root {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+html, body {
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+
+/* PrimeNG dark theme overrides for zinc palette integration */
+.p-dark {
+  --p-surface-0: #09090b;
+  --p-surface-50: #18181b;
+  --p-surface-100: #27272a;
+  --p-surface-200: #3f3f46;
+  --p-surface-300: #52525b;
+  --p-surface-400: #71717a;
+  --p-surface-500: #a1a1aa;
+  --p-surface-600: #d4d4d8;
+  --p-surface-700: #e4e4e7;
+  --p-surface-800: #f4f4f5;
+  --p-surface-900: #fafafa;
+  --p-surface-950: #ffffff;
+}
+
+/* Smooth scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #3f3f46 transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: #3f3f46;
+  border-radius: 3px;
+}
+
+/* ── Dialog / ConfirmDialog global dark-zinc theme ───────────────────────── */
+.p-dialog,
+.p-confirmdialog {
+  background: #18181b !important;
+  border: 1px solid #3f3f46 !important;
+  border-radius: 1rem !important;
+  box-shadow: 0 25px 60px rgba(0,0,0,.7) !important;
+  overflow: hidden;
+}
+
+.p-dialog .p-dialog-header,
+.p-confirmdialog .p-dialog-header {
+  background: #18181b !important;
+  border-bottom: 1px solid #3f3f46 !important;
+  padding: 1.25rem 1.5rem !important;
+  color: #fff !important;
+  font-size: 1rem !important;
+  font-weight: 600 !important;
+  letter-spacing: -.01em;
+}
+
+.p-dialog .p-dialog-header-icon,
+.p-confirmdialog .p-dialog-header-icon {
+  color: #71717a !important;
+  width: 2rem !important;
+  height: 2rem !important;
+  border-radius: .5rem !important;
+  transition: background .15s, color .15s !important;
+}
+.p-dialog .p-dialog-header-icon:hover,
+.p-confirmdialog .p-dialog-header-icon:hover {
+  background: #27272a !important;
+  color: #fff !important;
+}
+
+.p-dialog .p-dialog-content,
+.p-confirmdialog .p-dialog-content {
+  background: #18181b !important;
+  padding: 1.25rem 1.5rem !important;
+  color: #d4d4d8 !important;
+}
+
+.p-dialog .p-dialog-footer,
+.p-confirmdialog .p-dialog-footer {
+  background: #18181b !important;
+  border-top: 1px solid #27272a !important;
+  padding: 1rem 1.5rem !important;
+}
+
+/* ConfirmDialog icon + message */
+.p-confirmdialog .p-confirmdialog-icon {
+  color: #f59e0b !important;
+  font-size: 1.5rem !important;
+}
+.p-confirmdialog .p-confirmdialog-message {
+  color: #d4d4d8 !important;
+  font-size: .9rem !important;
+}
+
+/* ConfirmDialog buttons */
+.p-confirmdialog .p-button {
+  border-radius: .75rem !important;
+  font-size: .875rem !important;
+  font-weight: 600 !important;
+  padding: .5rem 1.25rem !important;
+  transition: opacity .15s, transform .1s !important;
+}
+.p-confirmdialog .p-button:active { transform: scale(.97) !important; }
+
+/* Accept (destructive) */
+.p-confirmdialog .p-confirmdialog-accept-button {
+  background: #ef4444 !important;
+  border-color: #ef4444 !important;
+  color: #fff !important;
+}
+.p-confirmdialog .p-confirmdialog-accept-button:hover {
+  background: #dc2626 !important;
+  border-color: #dc2626 !important;
+}
+
+/* Reject */
+.p-confirmdialog .p-confirmdialog-reject-button {
+  background: transparent !important;
+  border: 1px solid #3f3f46 !important;
+  color: #a1a1aa !important;
+}
+.p-confirmdialog .p-confirmdialog-reject-button:hover {
+  background: #27272a !important;
+  color: #fff !important;
+}
+
+/* Modal backdrop */
+.p-overlay-mask {
+  background: rgba(0,0,0,.6) !important;
+  backdrop-filter: blur(4px) !important;
+}
+
+/* ── Reusable dialog button tokens ───────────────────────────────────────── */
+.dialog-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  border-radius: .75rem;
+  padding: .5rem 1.125rem;
+  font-size: .875rem;
+  font-weight: 600;
+  transition: opacity .15s, background .15s, transform .1s;
+  cursor: pointer;
+  border: none;
+  outline: none;
+}
+.dialog-btn:active { transform: scale(.97); }
+.dialog-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+.dialog-btn-ghost {
+  background: transparent;
+  border: 1px solid #3f3f46;
+  color: #a1a1aa;
+}
+.dialog-btn-ghost:hover:not(:disabled) { background: #27272a; color: #fff; }
+
+.dialog-btn-primary {
+  background: #fff;
+  color: #09090b;
+}
+.dialog-btn-primary:hover:not(:disabled) { opacity: .88; }
+
+.dialog-btn-danger {
+  background: #ef4444;
+  color: #fff;
+}
+.dialog-btn-danger:hover:not(:disabled) { background: #dc2626; }
+
+/* Rating stars color */
+.p-rating .p-rating-item.p-rating-item-active .p-rating-icon {
+  color: #f59e0b !important;
+}
+
+.p-rating .p-rating-item .p-rating-icon {
+  color: #52525b !important;
+}
+
+/* Paginator dark */
+.p-paginator {
+  background: transparent !important;
+}

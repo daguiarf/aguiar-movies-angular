@@ -1,0 +1,99 @@
+<section class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+
+  <div class="mb-8">
+    <h1 class="text-2xl font-bold text-white sm:text-3xl">Watchlist</h1>
+    <p class="mt-1 text-sm text-zinc-500">Itens que você quer assistir</p>
+  </div>
+
+  @if (service.loading()) {
+    <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+      @for (i of [1,2,3,4,5,6]; track i) {
+        <div class="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900">
+          <p-skeleton height="0" styleClass="aspect-[2/3] w-full !rounded-none" />
+          <div class="p-3 space-y-2"><p-skeleton height="1rem" /></div>
+        </div>
+      }
+    </div>
+  }
+
+  @else if (!service.items().length) {
+    <div class="flex flex-col items-center gap-4 py-24 text-center">
+      <div class="flex h-20 w-20 items-center justify-center rounded-full border border-zinc-800 bg-zinc-900">
+        <i class="pi pi-bookmark text-3xl text-zinc-600"></i>
+      </div>
+      <div>
+        <p class="text-lg font-semibold text-zinc-300">Watchlist vazia</p>
+        <p class="mt-1 text-sm text-zinc-600">Adicione filmes e séries para assistir depois</p>
+      </div>
+      <a routerLink="/movies" class="rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-black transition hover:opacity-90">
+        Explorar filmes
+      </a>
+    </div>
+  }
+
+  @else {
+    <!-- Stats -->
+    <div class="mb-5 flex flex-wrap gap-3 text-sm">
+      <span class="inline-flex items-center gap-1.5 rounded-full border border-zinc-700 bg-zinc-900 px-3.5 py-1.5 text-zinc-300">
+        <i class="pi pi-bookmark text-xs text-zinc-500"></i>
+        {{ service.items().length }} itens
+      </span>
+      <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-700/40 bg-emerald-500/10 px-3.5 py-1.5 text-emerald-400">
+        <i class="pi pi-check-circle text-xs"></i>
+        {{ watchedCount }} assistidos
+      </span>
+    </div>
+
+    <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+      @for (item of service.items(); track item.id) {
+        <div class="group relative overflow-hidden rounded-2xl border bg-zinc-900 shadow-lg transition-all duration-300 hover:-translate-y-1.5"
+          [class.border-emerald-700/40]="item.watched"
+          [class.border-zinc-800/60]="!item.watched">
+
+          <a [routerLink]="detailLink(item)" class="block">
+            <div class="relative aspect-[2/3] overflow-hidden bg-zinc-800">
+              <img [src]="posterUrl(item.content.poster_path)" [alt]="item.content.title"
+                class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                [class.opacity-50]="item.watched" loading="lazy" />
+              @if (item.watched) {
+                <div class="absolute inset-0 flex items-center justify-center bg-black/30">
+                  <div class="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-500 shadow-lg">
+                    <i class="pi pi-check text-white"></i>
+                  </div>
+                </div>
+              }
+            </div>
+            <div class="p-3">
+              <h3 class="line-clamp-2 text-sm font-semibold text-white">{{ item.content.title }}</h3>
+              @if (item.watched && watchDate(item)) {
+                <p class="mt-1 text-[10px] text-emerald-500">
+                  <i class="pi pi-check text-[9px]"></i> Assistido em {{ watchDate(item) }}
+                </p>
+              } @else {
+                <span class="mt-1 inline-block rounded-md bg-zinc-800 px-2 py-0.5 text-[10px] uppercase tracking-wide text-zinc-400">
+                  {{ item.content.media_type }}
+                </span>
+              }
+            </div>
+          </a>
+
+          <!-- Actions overlay -->
+          <div class="absolute right-2 top-2 flex flex-col gap-1.5 opacity-0 transition group-hover:opacity-100">
+            <button type="button" (click)="toggleWatched(item)"
+              class="flex h-8 w-8 items-center justify-center rounded-full bg-black/70 backdrop-blur-sm transition"
+              [class.text-emerald-400]="item.watched"
+              [class.text-zinc-300]="!item.watched"
+              [title]="item.watched ? 'Marcar como não assistido' : 'Marcar como assistido'">
+              <i [class]="item.watched ? 'pi pi-times text-xs' : 'pi pi-check text-xs'"></i>
+            </button>
+            <button type="button" (click)="confirmRemove(item)"
+              class="flex h-8 w-8 items-center justify-center rounded-full bg-black/70 text-red-400 backdrop-blur-sm transition hover:bg-red-500/20">
+              <i class="pi pi-trash text-xs"></i>
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+</section>

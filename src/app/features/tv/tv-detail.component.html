@@ -1,0 +1,260 @@
+@if (loading()) {
+  <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+    <p-skeleton height="240px" styleClass="w-full rounded-2xl mb-6" />
+    <div class="flex flex-col gap-6 sm:flex-row">
+      <p-skeleton height="330px" width="220px" styleClass="rounded-2xl shrink-0 mx-auto sm:mx-0" />
+      <div class="flex-1 min-w-0 space-y-4 pt-2">
+        <p-skeleton height="2.5rem" width="70%" />
+        <p-skeleton height="1rem" width="50%" />
+        <p-skeleton height="5rem" />
+      </div>
+    </div>
+  </div>
+}
+
+@else if (error()) {
+  <div class="mx-auto max-w-6xl px-4 py-20 text-center">
+    <i class="pi pi-exclamation-triangle mb-4 text-3xl text-red-400"></i>
+    <p class="mb-6 text-red-400">{{ error() }}</p>
+    <a routerLink="/tv" class="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-black">
+      <i class="pi pi-arrow-left"></i> Voltar
+    </a>
+  </div>
+}
+
+@else if (show()) {
+  <div class="overflow-x-hidden">
+
+    @if (backdropUrl()) {
+      <div class="relative w-full overflow-hidden" style="height: clamp(180px, 40vw, 420px)">
+        <img [src]="backdropUrl()" [alt]="title()" class="h-full w-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-r from-zinc-950/90 via-zinc-950/50 to-transparent"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/30 to-transparent"></div>
+      </div>
+    } @else {
+      <div class="h-20 bg-gradient-to-b from-zinc-900 to-zinc-950"></div>
+    }
+
+    <div class="mx-auto max-w-6xl px-4 pb-12 sm:px-6"
+      [style.marginTop]="backdropUrl() ? 'clamp(-80px, -8vw, -120px)' : '-16px'">
+
+      <div class="relative flex flex-col gap-6 sm:flex-row sm:items-start sm:gap-8">
+
+        <!-- Poster -->
+        <div class="mx-auto w-32 shrink-0 sm:mx-0 sm:w-44 md:w-52">
+          <div class="overflow-hidden rounded-2xl border border-zinc-700/60 shadow-2xl shadow-black/80 ring-1 ring-white/5">
+            <img [src]="posterUrl()" [alt]="title()" class="w-full object-cover" />
+          </div>
+          <div class="mt-3 flex flex-col gap-2">
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" (click)="toggleFavorite()"
+                class="flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-xs font-semibold transition-all active:scale-95"
+                [class.border-red-500]="isFavorite()" [class.bg-red-500/15]="isFavorite()" [class.text-red-400]="isFavorite()"
+                [class.border-zinc-700]="!isFavorite()" [class.text-zinc-400]="!isFavorite()" [class.hover:border-red-500/60]="!isFavorite()" [class.hover:text-red-400]="!isFavorite()">
+                <i [class]="isFavorite() ? 'pi pi-heart-fill text-[11px]' : 'pi pi-heart text-[11px]'"></i>
+                {{ isFavorite() ? 'Favorito' : 'Favoritar' }}
+              </button>
+              <button type="button" (click)="toggleWatchlist()"
+                class="flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-xs font-semibold transition-all active:scale-95"
+                [class.border-violet-500]="isInWatchlist()" [class.bg-violet-500/15]="isInWatchlist()" [class.text-violet-400]="isInWatchlist()"
+                [class.border-zinc-700]="!isInWatchlist()" [class.text-zinc-400]="!isInWatchlist()" [class.hover:border-violet-500/60]="!isInWatchlist()" [class.hover:text-violet-400]="!isInWatchlist()">
+                <i [class]="isInWatchlist() ? 'pi pi-bookmark-fill text-[11px]' : 'pi pi-bookmark text-[11px]'"></i>
+                {{ isInWatchlist() ? 'Na lista' : 'Watchlist' }}
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" (click)="openReviewDialog()"
+                class="flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-xs font-semibold text-amber-400 transition-all active:scale-95"
+                [class]="reviewsService.reviews().length ? 'border-amber-500 bg-amber-500/15 hover:bg-amber-500/25' : 'border-amber-700/50 bg-amber-500/10 hover:bg-amber-500/20'">
+                <i class="pi text-[11px]" [class.pi-star-fill]="reviewsService.reviews().length" [class.pi-star]="!reviewsService.reviews().length"></i>
+                {{ reviewsService.reviews().length ? 'Minha nota' : 'Avaliar' }}
+              </button>
+              <button type="button" (click)="openForumDialog()"
+                class="flex items-center justify-center gap-1.5 rounded-xl border border-zinc-700 py-2.5 text-xs font-semibold text-zinc-400 transition-all hover:border-zinc-500 hover:text-white active:scale-95">
+                <i class="pi pi-comments text-[11px]"></i> Discutir
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Info -->
+        <div class="min-w-0 flex-1">
+          <a routerLink="/tv" class="mb-4 inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm text-zinc-400 transition hover:bg-zinc-800 hover:text-white">
+            <i class="pi pi-arrow-left text-xs"></i> Séries
+          </a>
+
+          <h1 class="text-2xl font-bold text-white sm:text-3xl md:text-4xl">{{ title() }}</h1>
+
+          @if (show()?.tagline) {
+            <p class="mt-2 text-sm italic text-zinc-400">"{{ show()?.tagline }}"</p>
+          }
+
+          <div class="mt-4 flex flex-wrap gap-2">
+            @if (airDate()) {
+              <span class="inline-flex items-center gap-1.5 rounded-full border border-zinc-700/60 bg-zinc-900 px-3 py-1.5 text-xs text-zinc-300">
+                <i class="pi pi-calendar text-[10px] text-zinc-500"></i>{{ airDate() }}
+              </span>
+            }
+            @if (show()?.number_of_seasons) {
+              <span class="inline-flex items-center gap-1.5 rounded-full border border-zinc-700/60 bg-zinc-900 px-3 py-1.5 text-xs text-zinc-300">
+                <i class="pi pi-list text-[10px] text-zinc-500"></i>{{ show()?.number_of_seasons }} temporada(s)
+              </span>
+            }
+            @if (show()?.number_of_episodes) {
+              <span class="inline-flex items-center gap-1.5 rounded-full border border-zinc-700/60 bg-zinc-900 px-3 py-1.5 text-xs text-zinc-300">
+                {{ show()?.number_of_episodes }} episódios
+              </span>
+            }
+            @if (show()?.vote_average) {
+              <span class="inline-flex items-center gap-1.5 rounded-full border border-amber-700/40 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-400">
+                <i class="pi pi-star-fill text-[10px]"></i>{{ show()?.vote_average?.toFixed(1) }}
+              </span>
+            }
+          </div>
+
+          @if (show()?.genres?.length) {
+            <div class="mt-3 flex flex-wrap gap-2">
+              @for (genre of show()?.genres ?? []; track genre.id) {
+                <span class="rounded-full bg-zinc-800 px-3 py-1 text-xs font-medium text-zinc-300">{{ genre.name }}</span>
+              }
+            </div>
+          }
+
+          <div class="mt-5">
+            <h2 class="mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-500">Sinopse</h2>
+            <p class="text-sm leading-7 text-zinc-300">{{ show()?.overview || 'Sem sinopse disponível.' }}</p>
+          </div>
+
+          @if (trailer()) {
+            <div class="mt-6">
+              <h2 class="mb-3 text-xs font-semibold uppercase tracking-wider text-zinc-500">Trailer</h2>
+              <div class="aspect-video w-full max-w-xl overflow-hidden rounded-2xl border border-zinc-800">
+                <iframe [src]="'https://www.youtube.com/embed/' + trailer()!.key | sanitize"
+                  class="h-full w-full" frameborder="0" allowfullscreen
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+              </div>
+            </div>
+          }
+
+          @if (topCast().length) {
+            <div class="mt-6">
+              <div class="mb-3 flex items-center justify-between">
+                <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-500">Elenco</h2>
+                <div class="flex gap-1">
+                  <button type="button" (click)="castPrev()"
+                    class="flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-700 text-zinc-400 transition hover:border-zinc-500 hover:text-white disabled:opacity-30"
+                    [disabled]="castIndex() === 0">
+                    <i class="pi pi-chevron-left text-[11px]"></i>
+                  </button>
+                  <button type="button" (click)="castNext()"
+                    class="flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-700 text-zinc-400 transition hover:border-zinc-500 hover:text-white disabled:opacity-30"
+                    [disabled]="castIndex() >= topCast().length - castVisible">
+                    <i class="pi pi-chevron-right text-[11px]"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="overflow-hidden">
+                <div class="flex gap-3 transition-transform duration-300"
+                  [style.transform]="'translateX(calc(-' + castIndex() + ' * (80px + 12px)))'">
+                  @for (member of topCast(); track member.id) {
+                    <a [routerLink]="['/person', member.id]" class="shrink-0 w-20 text-center group cursor-pointer">
+                      <div class="mx-auto mb-1.5 h-14 w-14 overflow-hidden rounded-full border-2 border-zinc-700 bg-zinc-800 transition group-hover:border-zinc-500">
+                        <img [src]="profileUrl(member.profile_path)" [alt]="member.name" class="h-full w-full object-cover" loading="lazy" />
+                      </div>
+                      <p class="line-clamp-2 text-[11px] font-semibold text-white leading-tight group-hover:text-zinc-300">{{ member.name }}</p>
+                      @if (member.character) {
+                        <p class="line-clamp-1 text-[10px] text-zinc-600 mt-0.5">{{ member.character }}</p>
+                      }
+                    </a>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+
+          @if (show()?.production_companies?.length) {
+            <div class="mt-6">
+              <h2 class="mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-500">Produtoras</h2>
+              <div class="flex flex-wrap gap-2">
+                @for (c of show()?.production_companies ?? []; track c.id) {
+                  <span class="rounded-full border border-zinc-700/60 px-3 py-1 text-xs text-zinc-400">{{ c.name }}</span>
+                }
+              </div>
+            </div>
+          }
+
+          @if (show()?.homepage) {
+            <div class="mt-6">
+              <a [href]="show()?.homepage" target="_blank" rel="noopener noreferrer"
+                class="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-black transition hover:opacity-90">
+                <i class="pi pi-external-link text-xs"></i>Site oficial
+              </a>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Review Dialog -->
+<p-dialog [(visible)]="reviewDialogVisible" [header]="existingReview ? 'Editar avaliação' : 'Avaliar série'" [modal]="true"
+  [style]="{ width: '90vw', maxWidth: '480px' }" [draggable]="false">
+  <div class="space-y-4 pt-2">
+    @if (show()) {
+      <div class="flex items-center gap-3 rounded-xl border border-zinc-700 bg-zinc-800/50 p-3">
+        <img [src]="posterUrl()" class="h-12 w-9 rounded-lg object-cover" [alt]="title()" />
+        <p class="font-semibold text-white">{{ title() }}</p>
+      </div>
+    }
+    <div>
+      <label class="mb-2 block text-sm font-medium text-zinc-400">Nota (opcional)</label>
+      <p-rating [(ngModel)]="reviewRating" />
+    </div>
+    <div>
+      <label class="mb-2 block text-sm font-medium text-zinc-400">Avaliação *</label>
+      <textarea pTextarea [(ngModel)]="reviewText" rows="4" class="w-full"
+        placeholder="Escreva sua avaliação..." autoResize="true"></textarea>
+    </div>
+  </div>
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2">
+      <button type="button" (click)="reviewDialogVisible = false" class="dialog-btn dialog-btn-ghost">Cancelar</button>
+      <button type="button" (click)="submitReview()" [disabled]="reviewsService.saving() || !reviewText.trim()" class="dialog-btn dialog-btn-primary">
+        <i class="pi pi-check text-xs"></i>
+        {{ reviewsService.saving() ? 'Salvando...' : (existingReview ? 'Salvar' : 'Publicar') }}
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Forum Dialog -->
+<p-dialog [(visible)]="forumDialogVisible" header="Criar discussão no fórum" [modal]="true"
+  [style]="{ width: '90vw', maxWidth: '520px' }" [draggable]="false">
+  <div class="space-y-4 pt-2">
+    @if (show()) {
+      <div class="flex items-center gap-3 rounded-xl border border-zinc-700 bg-zinc-800/50 p-3">
+        <img [src]="posterUrl()" class="h-10 w-7 rounded-lg object-cover" [alt]="title()" />
+        <p class="text-sm font-semibold text-white">{{ title() }}</p>
+      </div>
+    }
+    <div>
+      <label class="mb-2 block text-sm font-medium text-zinc-400">Título do post *</label>
+      <input pInputText type="text" [(ngModel)]="forumTitle" class="w-full" placeholder="Título da discussão..." />
+    </div>
+    <div>
+      <label class="mb-2 block text-sm font-medium text-zinc-400">Conteúdo *</label>
+      <textarea pTextarea [(ngModel)]="forumContent" rows="5" class="w-full"
+        placeholder="O que você quer discutir?" autoResize="true"></textarea>
+    </div>
+  </div>
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2">
+      <button type="button" (click)="forumDialogVisible = false" class="dialog-btn dialog-btn-ghost">Cancelar</button>
+      <button type="button" (click)="submitForumPost()" [disabled]="forumService.saving() || !forumTitle.trim() || !forumContent.trim()" class="dialog-btn dialog-btn-primary">
+        <i class="pi pi-send text-xs"></i>
+        {{ forumService.saving() ? 'Publicando...' : 'Publicar' }}
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>

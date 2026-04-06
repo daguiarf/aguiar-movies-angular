@@ -1,0 +1,233 @@
+<section class="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+
+  <div class="mb-8 flex items-start justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold text-white sm:text-3xl">Fórum</h1>
+      <p class="mt-1 text-sm text-zinc-500">Discussões sobre filmes, séries e muito mais</p>
+    </div>
+    <button type="button" (click)="openCreate()"
+      class="shrink-0 flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-black transition hover:opacity-90">
+      <i class="pi pi-plus text-xs"></i> Novo Post
+    </button>
+  </div>
+
+  <!-- Loading -->
+  @if (service.loading() && !service.posts().length) {
+    <div class="space-y-4">
+      @for (i of [1,2,3,4]; track i) {
+        <div class="rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
+          <div class="flex gap-4">
+            <p-skeleton height="56px" width="40px" styleClass="rounded-lg shrink-0" />
+            <div class="flex-1 space-y-2">
+              <p-skeleton height="1.25rem" width="60%" />
+              <p-skeleton height="0.875rem" width="40%" />
+              <p-skeleton height="3rem" />
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  @else if (service.error() && !service.posts().length) {
+    <div class="flex flex-col items-center gap-4 py-20 text-center">
+      <i class="pi pi-exclamation-triangle text-3xl text-red-400"></i>
+      <p class="text-red-400">{{ service.error() }}</p>
+    </div>
+  }
+
+  @else if (!service.posts().length) {
+    <div class="flex flex-col items-center gap-4 py-24 text-center">
+      <div class="flex h-20 w-20 items-center justify-center rounded-full border border-zinc-800 bg-zinc-900">
+        <i class="pi pi-comments text-3xl text-zinc-600"></i>
+      </div>
+      <div>
+        <p class="text-lg font-semibold text-zinc-300">Nenhum post ainda</p>
+        <p class="mt-1 text-sm text-zinc-600">Seja o primeiro a iniciar uma discussão!</p>
+      </div>
+    </div>
+  }
+
+  @else {
+    <div class="space-y-3">
+      @for (post of service.posts(); track post.id) {
+        <div class="group rounded-2xl border border-zinc-800/60 bg-zinc-900 p-5 transition hover:border-zinc-700">
+          <div class="flex gap-4">
+
+            <!-- Poster -->
+            @if (post.content_reference && post.content_reference.poster_path) {
+              <div class="shrink-0">
+                <div class="h-16 w-11 overflow-hidden rounded-lg border border-zinc-700">
+                  <img [src]="posterUrl(post.content_reference.poster_path)" [alt]="post.content_reference.title"
+                    class="h-full w-full object-cover" loading="lazy" />
+                </div>
+              </div>
+            }
+
+            <!-- Content -->
+            <div class="flex-1 min-w-0">
+              <a [routerLink]="['/forum', post.id]" class="block">
+                <h3 class="line-clamp-2 font-semibold text-white transition hover:text-zinc-300">
+                  {{ post.title }}
+                </h3>
+              </a>
+
+              @if (post.content_reference) {
+                <p class="mt-1 text-xs text-zinc-500">
+                  <i class="pi pi-tag text-[10px]"></i>
+                  {{ post.content_reference.title }}
+                  <span class="ml-1 rounded-md bg-zinc-800 px-1.5 py-0.5 text-[10px] uppercase">{{ post.content_reference.media_type }}</span>
+                </p>
+              }
+
+              <p class="mt-2 line-clamp-2 text-sm text-zinc-400">{{ post.content }}</p>
+
+              <div class="mt-3 flex items-center gap-4 text-xs text-zinc-600">
+                <span class="flex items-center gap-1">
+                  <div class="flex h-5 w-5 items-center justify-center rounded-full bg-zinc-700 text-[10px] font-bold text-zinc-300">
+                    {{ post.user_username.charAt(0).toUpperCase() }}
+                  </div>
+                  {{ post.user_username }}
+                </span>
+                <span class="flex items-center gap-1">
+                  <i class="pi pi-heart text-[10px]"></i>{{ post.likes_count }}
+                </span>
+                <span class="flex items-center gap-1">
+                  <i class="pi pi-comment text-[10px]"></i>{{ post.comments_count }}
+                </span>
+                <span class="ml-auto flex items-center gap-1">
+                  <span>{{ postAge(post) }}</span>
+                  @if (isOwner(post.user_username)) {
+                    <button type="button" (click)="confirmDelete(post); $event.stopPropagation()"
+                      class="ml-2 rounded-lg p-1 text-red-500/60 opacity-0 transition hover:bg-red-500/10 hover:text-red-400 group-hover:opacity-100"
+                      (click)="$event.preventDefault()">
+                      <i class="pi pi-trash text-[10px]"></i>
+                    </button>
+                  }
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    @if (service.hasMorePosts()) {
+      <div class="mt-8 flex justify-center">
+        <button type="button" (click)="loadMore()" [disabled]="service.loading()"
+          class="flex items-center gap-2 rounded-xl border border-zinc-700 px-5 py-2.5 text-sm font-medium text-zinc-300 transition hover:bg-zinc-800 hover:text-white disabled:opacity-50">
+          @if (service.loading()) {
+            <i class="pi pi-spin pi-spinner text-xs"></i> Carregando...
+          } @else {
+            <i class="pi pi-chevron-down text-xs"></i> Carregar mais
+          }
+        </button>
+      </div>
+    }
+  }
+
+</section>
+
+<!-- Create Post Dialog -->
+<p-dialog
+  [(visible)]="createDialogVisible"
+  [header]="step === 'search' ? 'Selecionar conteúdo' : 'Criar post'"
+  [modal]="true"
+  [style]="{ width: '90vw', maxWidth: '560px' }"
+  [draggable]="false"
+>
+  @if (step === 'search') {
+    <div class="space-y-4 pt-2">
+      <p class="text-sm text-zinc-400">Busque um filme, série ou pessoa para associar ao post</p>
+      <div class="flex gap-2">
+        <p-iconfield class="flex-1">
+          <p-inputicon styleClass="pi pi-search" />
+          <input pInputText type="text" placeholder="Buscar..."
+            [(ngModel)]="searchQuery" (keydown)="onSearchKey($event)" class="w-full" />
+        </p-iconfield>
+        <button type="button" (click)="doSearch()"
+          class="rounded-xl bg-zinc-800 px-4 py-2 text-sm text-zinc-200 transition hover:bg-zinc-700">
+          Buscar
+        </button>
+      </div>
+
+      @if (searchService.loading()) {
+        <div class="space-y-2">
+          @for (i of [1,2,3]; track i) {
+            <div class="flex gap-3 rounded-xl border border-zinc-800 p-3">
+              <p-skeleton height="48px" width="32px" styleClass="rounded-lg" />
+              <div class="flex-1 space-y-1.5"><p-skeleton height="1rem" /><p-skeleton height="0.75rem" width="50%" /></div>
+            </div>
+          }
+        </div>
+      } @else if (searchService.results().length) {
+        <div class="max-h-72 space-y-2 overflow-y-auto">
+          @for (item of searchService.results(); track item.id) {
+            <button type="button" (click)="selectContent(item)"
+              class="flex w-full items-center gap-3 rounded-xl border border-zinc-800 p-3 text-left transition hover:border-zinc-600 hover:bg-zinc-800/50">
+              <div class="h-12 w-8 shrink-0 overflow-hidden rounded-lg border border-zinc-700 bg-zinc-800">
+                <img [src]="posterUrl(item.poster_path)" [alt]="item.title || item.name"
+                  class="h-full w-full object-cover" />
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="truncate text-sm font-semibold text-white">{{ item.title || item.name }}</p>
+                <span class="rounded-md bg-zinc-700 px-1.5 py-0.5 text-[10px] uppercase text-zinc-400">
+                  {{ item.media_type || 'filme' }}
+                </span>
+              </div>
+              <i class="pi pi-chevron-right text-xs text-zinc-600"></i>
+            </button>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  @if (step === 'write') {
+    <div class="space-y-4 pt-2">
+      @if (selectedContent) {
+        <div class="flex items-center gap-3 rounded-xl border border-zinc-700 bg-zinc-800/50 p-3">
+          <div class="h-10 w-7 shrink-0 overflow-hidden rounded-lg border border-zinc-600">
+            <img [src]="posterUrl(selectedContent.poster_path)" class="h-full w-full object-cover" />
+          </div>
+          <span class="flex-1 text-sm font-semibold text-white truncate">
+            {{ selectedContent.title || selectedContent.name }}
+          </span>
+          <button type="button" (click)="step = 'search'" class="text-xs text-zinc-500 hover:text-white">Mudar</button>
+        </div>
+      }
+      <div>
+        <label class="mb-1.5 block text-sm font-medium text-zinc-400">Título do post</label>
+        <input pInputText type="text" [(ngModel)]="newPostTitle" class="w-full" placeholder="Título..." />
+      </div>
+      <div>
+        <label class="mb-1.5 block text-sm font-medium text-zinc-400">Conteúdo</label>
+        <textarea pTextarea [(ngModel)]="newPostContent" rows="5" class="w-full"
+          placeholder="Escreva o conteúdo do post..." autoResize="true"></textarea>
+      </div>
+    </div>
+  }
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-between gap-2">
+      @if (step === 'write') {
+        <button type="button" (click)="step = 'search'" class="dialog-btn dialog-btn-ghost">
+          <i class="pi pi-arrow-left text-xs"></i> Voltar
+        </button>
+      } @else {
+        <div></div>
+      }
+      <div class="flex gap-2">
+        <button type="button" (click)="createDialogVisible = false" class="dialog-btn dialog-btn-ghost">Cancelar</button>
+        @if (step === 'write') {
+          <button type="button" (click)="submitPost()"
+            [disabled]="service.saving() || !newPostTitle.trim() || !newPostContent.trim()"
+            class="dialog-btn dialog-btn-primary">
+            <i class="pi pi-send text-xs"></i>
+            {{ service.saving() ? 'Publicando...' : 'Publicar' }}
+          </button>
+        }
+      </div>
+    </div>
+  </ng-template>
+</p-dialog>

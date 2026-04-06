@@ -17,6 +17,10 @@ export const routes: Routes = [
   {
     path: '',
     canActivate: [authGuard],
+    loadComponent: () =>
+      import('./shared/layouts/main-layout/main-layout.component').then(
+        (m) => m.MainLayoutComponent
+      ),
     children: [
       {
         path: 'movies',
@@ -79,6 +83,13 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/forum/forum-post.component').then(
             (m) => m.ForumPostComponent
+          ),
+      },
+      {
+        path: 'notifications',
+        loadComponent: () =>
+          import('./features/notifications/notifications.component').then(
+            (m) => m.NotificationsComponent
           ),
       },
       { path: '', redirectTo: 'movies', pathMatch: 'full' },

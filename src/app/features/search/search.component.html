@@ -1,0 +1,125 @@
+<section class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+
+  <!-- Header -->
+  <div class="mb-8">
+    <h1 class="text-2xl font-bold text-white sm:text-3xl">Buscar</h1>
+    <p class="mt-1 text-sm text-zinc-500">Filmes, séries e pessoas</p>
+  </div>
+
+  <!-- Search input -->
+  <div class="mb-8">
+    <div class="group relative">
+      <!-- Search icon / spinner -->
+      <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
+        @if (service.loading()) {
+          <svg class="h-5 w-5 animate-spin text-zinc-400" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+          </svg>
+        } @else {
+          <i class="pi pi-search text-base text-zinc-500 transition-colors group-focus-within:text-zinc-300"></i>
+        }
+      </div>
+
+      <!-- Input -->
+      <input
+        type="text"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="Buscar filmes, séries, pessoas..."
+        [(ngModel)]="queryInput"
+        (ngModelChange)="onInput($event)"
+        class="w-full rounded-2xl border border-zinc-800 bg-zinc-900/80 py-4 pl-12 pr-12 text-base text-white placeholder-zinc-600 outline-none transition-all duration-200 focus:border-zinc-600 focus:bg-zinc-900 focus:ring-2 focus:ring-zinc-700/50"
+      />
+
+      <!-- Clear button -->
+      @if (queryInput) {
+        <button
+          type="button"
+          (click)="clearSearch()"
+          class="absolute inset-y-0 right-0 flex items-center pr-4 text-zinc-500 transition-colors hover:text-white"
+          aria-label="Limpar busca"
+        >
+          <span class="flex h-6 w-6 items-center justify-center rounded-full bg-zinc-700 transition hover:bg-zinc-600">
+            <i class="pi pi-times text-[10px]"></i>
+          </span>
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Results count -->
+  @if (service.results().length && service.query()) {
+    <p class="mb-6 text-sm text-zinc-500">
+      <span class="font-semibold text-zinc-300">{{ service.totalResults() }}</span> resultado{{ service.totalResults() !== 1 ? 's' : '' }} para
+      <span class="font-semibold text-white">"{{ service.query() }}"</span>
+    </p>
+  }
+
+  <!-- Results grid -->
+  @if (service.results().length) {
+    <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+      @for (item of service.results(); track trackById($index, item)) {
+        <app-media-card [item]="item" />
+      }
+      @if (service.loading()) {
+        @for (i of [1,2,3,4,5]; track i) {
+          <div class="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900">
+            <p-skeleton height="0" styleClass="aspect-[2/3] w-full !rounded-none" />
+            <div class="p-3 space-y-2"><p-skeleton height="1rem" /></div>
+          </div>
+        }
+      }
+    </div>
+    @if (service.hasMore && !service.loading()) {
+      <div appInfiniteScroll [disabled]="service.loading()" (scrolled)="onScrolled()" class="h-4 w-full"></div>
+    }
+  }
+
+  <!-- Loading initial -->
+  @else if (service.loading()) {
+    <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+      @for (i of [1,2,3,4,5,6,7,8,9,10]; track i) {
+        <div class="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900">
+          <p-skeleton height="0" styleClass="aspect-[2/3] w-full !rounded-none" />
+          <div class="p-3 space-y-2"><p-skeleton height="1rem" /></div>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- No results -->
+  @else if (service.query() && !service.loading()) {
+    <div class="flex flex-col items-center gap-4 py-20 text-center">
+      <div class="flex h-16 w-16 items-center justify-center rounded-full bg-zinc-800/80">
+        <i class="pi pi-search text-2xl text-zinc-600"></i>
+      </div>
+      <div>
+        <p class="font-medium text-zinc-300">Nenhum resultado</p>
+        <p class="mt-1 text-sm text-zinc-600">Tente outros termos para <span class="text-zinc-400">"{{ service.query() }}"</span></p>
+      </div>
+    </div>
+  }
+
+  <!-- Empty state -->
+  @else {
+    <div class="flex flex-col items-center gap-5 py-20 text-center">
+      <div class="flex h-20 w-20 items-center justify-center rounded-full border border-zinc-800 bg-zinc-900/60">
+        <i class="pi pi-search text-3xl text-zinc-600"></i>
+      </div>
+      <div>
+        <p class="font-semibold text-zinc-300">Explore o catálogo</p>
+        <p class="mt-1 text-sm text-zinc-600">Digite o nome de um filme, série ou pessoa</p>
+      </div>
+      <div class="flex flex-wrap justify-center gap-2 text-xs text-zinc-600">
+        @for (hint of ['Breaking Bad', 'Oppenheimer', 'Tom Hanks', 'Dune']; track hint) {
+          <button type="button" (click)="queryInput = hint; onInput(hint)"
+            class="rounded-full border border-zinc-800 px-3 py-1.5 transition hover:border-zinc-600 hover:text-zinc-400">
+            {{ hint }}
+          </button>
+        }
+      </div>
+    </div>
+  }
+
+</section>

@@ -1,0 +1,152 @@
+<section class="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+
+  <div class="mb-8">
+    <h1 class="text-2xl font-bold text-white sm:text-3xl">Minhas Avaliações</h1>
+    <p class="mt-1 text-sm text-zinc-500">Suas avaliações de filmes e séries</p>
+  </div>
+
+  @if (service.loading()) {
+    <div class="space-y-4">
+      @for (i of [1,2,3]; track i) {
+        <div class="rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
+          <div class="flex gap-4">
+            <p-skeleton height="80px" width="56px" styleClass="rounded-xl shrink-0" />
+            <div class="flex-1 space-y-2">
+              <p-skeleton height="1.25rem" width="60%" />
+              <p-skeleton height="1rem" width="30%" />
+              <p-skeleton height="3rem" />
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  @else if (!service.reviews().length) {
+    <div class="flex flex-col items-center gap-4 py-24 text-center">
+      <div class="flex h-20 w-20 items-center justify-center rounded-full border border-zinc-800 bg-zinc-900">
+        <i class="pi pi-star text-3xl text-zinc-600"></i>
+      </div>
+      <div>
+        <p class="text-lg font-semibold text-zinc-300">Nenhuma avaliação ainda</p>
+        <p class="mt-1 text-sm text-zinc-600">Avalie filmes e séries nas páginas de detalhes</p>
+      </div>
+      <a routerLink="/movies" class="rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-black transition hover:opacity-90">
+        Explorar filmes
+      </a>
+    </div>
+  }
+
+  @else {
+    <p class="mb-5 text-sm text-zinc-500">{{ service.reviews().length }} avaliação(ões)</p>
+
+    <div class="space-y-4">
+      @for (review of service.reviews(); track review.id) {
+        <div class="group rounded-2xl border border-zinc-800/60 bg-zinc-900 p-5 transition hover:border-zinc-700">
+          <div class="flex gap-4">
+
+            <!-- Poster -->
+            <a [routerLink]="detailLink(review)" class="shrink-0">
+              <div class="h-20 w-14 overflow-hidden rounded-xl border border-zinc-700">
+                <img [src]="posterUrl(review.content.poster_path)" [alt]="review.content.title"
+                  class="h-full w-full object-cover" loading="lazy" />
+              </div>
+            </a>
+
+            <!-- Content -->
+            <div class="flex-1 min-w-0">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <a [routerLink]="detailLink(review)" class="font-semibold text-white hover:underline">
+                    {{ review.content.title }}
+                  </a>
+                  <span class="ml-2 rounded-md bg-zinc-800 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-zinc-500">
+                    {{ review.content.media_type }}
+                  </span>
+                </div>
+                <span class="shrink-0 text-xs text-zinc-600">{{ reviewAge(review) }}</span>
+              </div>
+
+              @if (review.rating) {
+                <div class="mt-1.5 flex items-center gap-1">
+                  @for (star of [1,2,3,4,5]; track star) {
+                    <i class="text-sm" [class.pi]="true"
+                      [class.pi-star-fill]="star <= review.rating!"
+                      [class.pi-star]="star > review.rating!"
+                      [class.text-amber-400]="star <= review.rating!"
+                      [class.text-zinc-700]="star > review.rating!">
+                    </i>
+                  }
+                  <span class="ml-1 text-xs text-zinc-500">{{ review.rating }}/5</span>
+                </div>
+              }
+
+              <p class="mt-2 text-sm leading-6 text-zinc-400">{{ review.text }}</p>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="mt-4 flex justify-end gap-2 border-t border-zinc-800 pt-3 opacity-0 transition group-hover:opacity-100">
+            <button type="button" (click)="openEdit(review)"
+              class="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-zinc-400 transition hover:bg-zinc-800 hover:text-white">
+              <i class="pi pi-pencil text-xs"></i> Editar
+            </button>
+            <button type="button" (click)="confirmDelete(review)"
+              class="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-red-500 transition hover:bg-red-500/10">
+              <i class="pi pi-trash text-xs"></i> Excluir
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+</section>
+
+<!-- Edit Dialog -->
+<p-dialog
+  [(visible)]="editDialogVisible"
+  header="Editar Avaliação"
+  [modal]="true"
+  [style]="{ width: '90vw', maxWidth: '520px' }"
+  [draggable]="false"
+>
+  <div class="space-y-5 pt-2">
+    @if (editingReview) {
+      <div class="flex items-center gap-3 rounded-xl border border-zinc-700 bg-zinc-800/50 p-3">
+        <img [src]="posterUrl(editingReview.content.poster_path)" class="h-12 w-9 rounded-lg object-cover" />
+        <div>
+          <p class="font-semibold text-white">{{ editingReview.content.title }}</p>
+          <span class="text-xs text-zinc-500">{{ editingReview.content.media_type }}</span>
+        </div>
+      </div>
+    }
+
+    <div>
+      <label class="mb-2 block text-sm font-medium text-zinc-400">Nota</label>
+      <p-rating [(ngModel)]="editRating" />
+    </div>
+
+    <div>
+      <label class="mb-2 block text-sm font-medium text-zinc-400">Avaliação</label>
+      <textarea
+        pTextarea
+        [(ngModel)]="editText"
+        rows="4"
+        class="w-full"
+        placeholder="Escreva sua avaliação..."
+        autoResize="true"
+      ></textarea>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2">
+      <button type="button" (click)="editDialogVisible = false" class="dialog-btn dialog-btn-ghost">Cancelar</button>
+      <button type="button" (click)="saveEdit()" [disabled]="service.saving() || !editText.trim()" class="dialog-btn dialog-btn-primary">
+        <i class="pi pi-check text-xs"></i>
+        {{ service.saving() ? 'Salvando...' : 'Salvar' }}
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>

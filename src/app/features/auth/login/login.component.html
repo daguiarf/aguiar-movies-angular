@@ -1,53 +1,105 @@
-<div class="min-h-screen bg-zinc-950 text-white flex items-center justify-center p-6">
-  <div class="w-full max-w-md rounded-2xl border border-zinc-800 bg-zinc-900 p-6 shadow-xl">
-    <h1 class="text-3xl font-bold">Entrar</h1>
-    <p class="mt-2 text-sm text-zinc-400">Acesse sua conta para continuar.</p>
+<!-- Cinematic background -->
+<div class="relative min-h-screen overflow-hidden bg-zinc-950 text-white">
 
-    <form class="mt-6 space-y-4" [formGroup]="form" (ngSubmit)="submit()">
-      <div>
-        <label class="mb-1 block text-sm text-zinc-300">Email</label>
-        <input
-          type="text"
-          formControlName="email"
-          class="w-full rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-3 outline-none focus:border-zinc-500"
-          placeholder="Seu usuário"
-        />
-        @if (form.controls.email.touched && form.controls.email.invalid) {
-          <p class="mt-1 text-sm text-red-400">Informe o Email.</p>
-        }
+  <!-- Ambient glow blobs -->
+  <div class="pointer-events-none absolute inset-0">
+    <div class="absolute -left-32 -top-32 h-96 w-96 rounded-full bg-white/[0.03] blur-3xl"></div>
+    <div class="absolute -right-32 top-1/3 h-80 w-80 rounded-full bg-white/[0.025] blur-3xl"></div>
+    <div class="absolute bottom-0 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-white/[0.02] blur-3xl"></div>
+  </div>
+
+  <!-- Subtle grid texture -->
+  <div class="pointer-events-none absolute inset-0 opacity-[0.025]"
+    style="background-image: linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px); background-size: 40px 40px;"></div>
+
+  <!-- Content -->
+  <div class="relative flex min-h-screen flex-col items-center justify-center px-4 py-12">
+
+    <!-- Logo -->
+    <a routerLink="/login" class="mb-10 block transition-opacity hover:opacity-80">
+      <img src="/logo.png" alt="Aguiar Movies"
+        class="mx-auto h-16 w-auto object-contain drop-shadow-[0_0_20px_rgba(255,255,255,0.18)] sm:h-20"
+        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'"
+      />
+      <div class="mx-auto hidden h-16 w-16 items-center justify-center rounded-2xl bg-white text-xl font-bold text-black shadow-xl sm:h-20 sm:w-20 sm:text-2xl">AM</div>
+    </a>
+
+    <!-- Card -->
+    <div class="w-full max-w-[400px] rounded-2xl border border-zinc-800/80 bg-zinc-900/70 shadow-2xl shadow-black/60 backdrop-blur-sm">
+
+      <!-- Card header -->
+      <div class="border-b border-zinc-800/60 px-8 py-6">
+        <h1 class="text-2xl font-bold tracking-tight text-white">Bem-vindo de volta</h1>
+        <p class="mt-1 text-sm text-zinc-400">Entre na sua conta para continuar</p>
       </div>
 
-      <div>
-        <label class="mb-1 block text-sm text-zinc-300">Senha</label>
-        <input
-          type="password"
-          formControlName="password"
-          class="w-full rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-3 outline-none focus:border-zinc-500"
-          placeholder="Sua senha"
-        />
-        @if (form.controls.password.touched && form.controls.password.invalid) {
-          <p class="mt-1 text-sm text-red-400">Informe a senha.</p>
-        }
-      </div>
+      <!-- Form -->
+      <form class="space-y-5 px-8 py-6" [formGroup]="form" (ngSubmit)="submit()">
 
-      @if (authService.error()) {
-        <div class="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
-          {{ authService.error() }}
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-zinc-300">Email</label>
+          <input
+            type="text"
+            formControlName="email"
+            autocomplete="email"
+            class="w-full rounded-xl border border-zinc-700/80 bg-zinc-800/60 px-4 py-3 text-sm text-white placeholder-zinc-600 outline-none transition focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500/40"
+            placeholder="seu@email.com"
+          />
+          @if (form.controls.email.touched && form.controls.email.invalid) {
+            <p class="mt-1.5 flex items-center gap-1 text-xs text-red-400">
+              <i class="pi pi-exclamation-circle text-[10px]"></i> Informe o e-mail.
+            </p>
+          }
         </div>
-      }
 
-      <button
-        type="submit"
-        [disabled]="authService.loading()"
-        class="w-full rounded-xl bg-white px-4 py-3 font-semibold text-black transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        {{ authService.loading() ? 'Entrando...' : 'Entrar' }}
-      </button>
-    </form>
+        <div>
+          <div class="mb-1.5 flex items-center justify-between">
+            <label class="text-sm font-medium text-zinc-300">Senha</label>
+          </div>
+          <input
+            type="password"
+            formControlName="password"
+            autocomplete="current-password"
+            class="w-full rounded-xl border border-zinc-700/80 bg-zinc-800/60 px-4 py-3 text-sm text-white placeholder-zinc-600 outline-none transition focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500/40"
+            placeholder="••••••••"
+          />
+          @if (form.controls.password.touched && form.controls.password.invalid) {
+            <p class="mt-1.5 flex items-center gap-1 text-xs text-red-400">
+              <i class="pi pi-exclamation-circle text-[10px]"></i> Informe a senha.
+            </p>
+          }
+        </div>
 
-    <p class="mt-6 text-sm text-zinc-400">
-      Não tem conta?
-      <a routerLink="/register" class="font-medium text-white underline">Criar conta</a>
-    </p>
+        @if (authService.error()) {
+          <div class="flex items-start gap-2.5 rounded-xl border border-red-500/25 bg-red-500/10 px-4 py-3">
+            <i class="pi pi-exclamation-triangle mt-px text-sm text-red-400"></i>
+            <p class="text-sm leading-relaxed text-red-300">{{ authService.error() }}</p>
+          </div>
+        }
+
+        <button
+          type="submit"
+          [disabled]="authService.loading()"
+          class="w-full rounded-xl bg-white px-4 py-3 text-sm font-semibold text-black transition hover:opacity-90 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          @if (authService.loading()) {
+            <span class="flex items-center justify-center gap-2">
+              <i class="pi pi-spin pi-spinner text-sm"></i> Entrando...
+            </span>
+          } @else {
+            Entrar
+          }
+        </button>
+      </form>
+
+      <!-- Footer -->
+      <div class="border-t border-zinc-800/60 px-8 py-5 text-center">
+        <p class="text-sm text-zinc-500">
+          Não tem conta?
+          <a routerLink="/register" class="ml-1 font-semibold text-white transition hover:opacity-75">Criar conta</a>
+        </p>
+      </div>
+    </div>
+
   </div>
 </div>

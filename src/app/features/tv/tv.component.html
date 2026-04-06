@@ -1,0 +1,73 @@
+<section class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+
+  <div class="mb-8">
+    <h1 class="text-2xl font-bold text-white sm:text-3xl">Séries Populares</h1>
+    <p class="mt-1 text-sm text-zinc-500">Explore as séries mais populares do momento</p>
+  </div>
+
+  @if (!service.loadingGenres() && service.genres().length) {
+    <div class="mb-6">
+      <div class="mb-3 flex items-center justify-between">
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-zinc-500">Gêneros</h2>
+        @if (service.selectedGenreIds().length) {
+          <button type="button" (click)="service.clearGenres()"
+            class="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-zinc-400 transition hover:bg-zinc-800 hover:text-white">
+            <i class="pi pi-times-circle text-xs"></i> Limpar
+          </button>
+        }
+      </div>
+      <div class="flex flex-wrap gap-2">
+        @for (genre of service.genres(); track genre.id) {
+          <button type="button" (click)="service.toggleGenre(genre.id)"
+            class="rounded-full border px-3.5 py-1.5 text-sm font-medium transition-all duration-200"
+            [class.border-white]="service.selectedGenreIds().includes(genre.id)"
+            [class.bg-white]="service.selectedGenreIds().includes(genre.id)"
+            [class.text-black]="service.selectedGenreIds().includes(genre.id)"
+            [class.border-zinc-700]="!service.selectedGenreIds().includes(genre.id)"
+            [class.text-zinc-400]="!service.selectedGenreIds().includes(genre.id)">
+            {{ genre.name }}
+          </button>
+        }
+      </div>
+    </div>
+  }
+
+  @if (service.error() && !service.shows().length) {
+    <div class="flex flex-col items-center gap-4 py-20 text-center">
+      <i class="pi pi-exclamation-triangle text-3xl text-red-400"></i>
+      <p class="text-red-400">{{ service.error() }}</p>
+    </div>
+  }
+
+  @else if (!service.loading() && !service.shows().length) {
+    <div class="flex flex-col items-center gap-3 py-20 text-center">
+      <i class="pi pi-desktop text-4xl text-zinc-600"></i>
+      <p class="text-zinc-500">Nenhuma série encontrada.</p>
+    </div>
+  }
+
+  @else {
+    <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+      @for (show of service.shows(); track trackById($index, show)) {
+        <app-media-card [item]="show" />
+      }
+      @if (service.loading()) {
+        @for (i of [1,2,3,4,5]; track i) {
+          <div class="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900">
+            <p-skeleton height="0" styleClass="aspect-[2/3] w-full !rounded-none" />
+            <div class="p-3 space-y-2"><p-skeleton height="1rem" /><p-skeleton height="0.75rem" width="60%" /></div>
+          </div>
+        }
+      }
+    </div>
+
+    @if (service.hasMore && !service.loading()) {
+      <div appInfiniteScroll [disabled]="service.loading()" (scrolled)="onScrolled()" class="h-4 w-full"></div>
+    }
+
+    @if (!service.hasMore && service.shows().length) {
+      <p class="mt-10 text-center text-sm text-zinc-600">Todas as séries carregadas</p>
+    }
+  }
+
+</section>

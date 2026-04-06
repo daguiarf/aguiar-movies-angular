@@ -1,88 +1,85 @@
-<div class="min-h-screen bg-zinc-950 text-white">
-  <div class="mx-auto max-w-7xl p-6">
-    <div class="mb-8">
-      <h1 class="text-3xl font-bold">Filmes populares</h1>
-      <p class="mt-2 text-sm text-zinc-400">
-        Explore os filmes mais populares e filtre por gênero.
-      </p>
-    </div>
+<section class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
 
+  <div class="mb-8">
+    <h1 class="text-2xl font-bold text-white sm:text-3xl">Filmes Populares</h1>
+    <p class="mt-1 text-sm text-zinc-500">Explore os filmes mais populares do momento</p>
+  </div>
+
+  <!-- Genre Filters -->
+  @if (!service.loadingGenres() && service.genres().length) {
     <div class="mb-6">
-      <div class="mb-3 flex items-center justify-between gap-3">
-        <h2 class="text-lg font-semibold">Gêneros</h2>
-
+      <div class="mb-3 flex items-center justify-between">
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-zinc-500">Gêneros</h2>
         @if (service.selectedGenreIds().length) {
-          <button
-            type="button"
-            (click)="service.clearGenres()"
-            class="rounded-xl border border-zinc-700 px-3 py-2 text-sm text-zinc-200 hover:bg-zinc-800"
-          >
-            Limpar filtros
+          <button type="button" (click)="service.clearGenres()"
+            class="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-zinc-400 transition hover:bg-zinc-800 hover:text-white">
+            <i class="pi pi-times-circle text-xs"></i> Limpar filtros
           </button>
         }
       </div>
-
       <div class="flex flex-wrap gap-2">
         @for (genre of service.genres(); track genre.id) {
-          <button
-            type="button"
-            (click)="service.toggleGenre(genre.id)"
-            class="rounded-full border px-4 py-2 text-sm transition"
+          <button type="button" (click)="service.toggleGenre(genre.id)"
+            class="rounded-full border px-3.5 py-1.5 text-sm font-medium transition-all duration-200"
             [class.border-white]="service.selectedGenreIds().includes(genre.id)"
             [class.bg-white]="service.selectedGenreIds().includes(genre.id)"
             [class.text-black]="service.selectedGenreIds().includes(genre.id)"
             [class.border-zinc-700]="!service.selectedGenreIds().includes(genre.id)"
-            [class.text-zinc-200]="!service.selectedGenreIds().includes(genre.id)"
-            [class.hover:bg-zinc-800]="!service.selectedGenreIds().includes(genre.id)"
-          >
+            [class.text-zinc-400]="!service.selectedGenreIds().includes(genre.id)">
             {{ genre.name }}
           </button>
         }
       </div>
     </div>
+  }
 
-    @if (service.loading()) {
-      <div class="py-16 text-center text-zinc-400">
-        Carregando filmes...
-      </div>
-    } @else if (service.error()) {
-      <div class="rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-red-300">
-        {{ service.error() }}
-      </div>
-    } @else if (!service.movies().length) {
-      <div class="rounded-2xl border border-zinc-800 bg-zinc-900 p-8 text-center text-zinc-400">
-        Nenhum filme encontrado.
-      </div>
-    } @else {
-      <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-        @for (movie of service.movies(); track trackById($index, movie)) {
-          <app-media-card [item]="movie" />
+  <!-- Error -->
+  @if (service.error() && !service.movies().length) {
+    <div class="flex flex-col items-center gap-4 py-20 text-center">
+      <i class="pi pi-exclamation-triangle text-3xl text-red-400"></i>
+      <p class="text-red-400">{{ service.error() }}</p>
+      <button type="button" (click)="service.load()" class="rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-black">Tentar novamente</button>
+    </div>
+  }
+
+  <!-- Empty -->
+  @else if (!service.loading() && !service.movies().length) {
+    <div class="flex flex-col items-center gap-3 py-20 text-center">
+      <i class="pi pi-inbox text-4xl text-zinc-600"></i>
+      <p class="text-zinc-500">Nenhum filme encontrado com os filtros selecionados.</p>
+    </div>
+  }
+
+  @else {
+    <!-- Grid -->
+    <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+      @for (movie of service.movies(); track trackById($index, movie)) {
+        <app-media-card [item]="movie" />
+      }
+      <!-- Skeleton loading cards (appended at end) -->
+      @if (service.loading()) {
+        @for (i of [1,2,3,4,5]; track i) {
+          <div class="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900">
+            <p-skeleton height="0" styleClass="aspect-[2/3] w-full !rounded-none" />
+            <div class="p-3 space-y-2"><p-skeleton height="1rem" /><p-skeleton height="0.75rem" width="60%" /></div>
+          </div>
         }
-      </div>
+      }
+    </div>
 
-      <div class="mt-8 flex items-center justify-center gap-3">
-        <button
-          type="button"
-          (click)="service.prevPage()"
-          [disabled]="service.page() <= 1 || service.loading()"
-          class="rounded-xl border border-zinc-700 px-4 py-2 text-sm text-zinc-200 hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          Anterior
-        </button>
-
-        <span class="text-sm text-zinc-400">
-          Página {{ service.page() }} de {{ service.totalPages() }}
-        </span>
-
-        <button
-          type="button"
-          (click)="service.nextPage()"
-          [disabled]="service.page() >= service.totalPages() || service.loading()"
-          class="rounded-xl border border-zinc-700 px-4 py-2 text-sm text-zinc-200 hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          Próxima
-        </button>
-      </div>
+    <!-- Infinite scroll sentinel -->
+    @if (service.hasMore && !service.loading()) {
+      <div
+        appInfiniteScroll
+        [disabled]="service.loading()"
+        (scrolled)="onScrolled()"
+        class="h-4 w-full"
+      ></div>
     }
-  </div>
-</div>
+
+    @if (!service.hasMore && service.movies().length) {
+      <p class="mt-10 text-center text-sm text-zinc-600">Todos os filmes carregados</p>
+    }
+  }
+
+</section>

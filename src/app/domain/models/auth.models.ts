@@ -13,6 +13,10 @@ export interface RegisterPayload {
 export interface AuthTokens {
   access: string;
   refresh: string;
+  username?: string;
+  user_username?: string;
+  email?: string;
+  user_id?: number;
 }
 
 export interface RefreshPayload {

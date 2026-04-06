@@ -1,0 +1,190 @@
+@if (service.loadingPost() && !service.currentPost()) {
+  <div class="mx-auto max-w-3xl px-4 py-8 sm:px-6 space-y-4">
+    <p-skeleton height="2rem" width="70%" />
+    <p-skeleton height="1rem" width="40%" />
+    <p-skeleton height="8rem" />
+  </div>
+}
+
+@else if (service.error()) {
+  <div class="flex flex-col items-center gap-4 py-20 text-center">
+    <i class="pi pi-exclamation-triangle text-3xl text-red-400"></i>
+    <p class="text-red-400">{{ service.error() }}</p>
+    <a routerLink="/forum" class="rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-black">Voltar ao Fórum</a>
+  </div>
+}
+
+@else if (service.currentPost()) {
+  <div class="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+
+    <!-- Back -->
+    <a routerLink="/forum" class="mb-6 inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm text-zinc-400 transition hover:bg-zinc-800 hover:text-white">
+      <i class="pi pi-arrow-left text-xs"></i> Fórum
+    </a>
+
+    <!-- Post -->
+    <article class="rounded-2xl border border-zinc-800 bg-zinc-900 p-6">
+
+      <!-- Content reference -->
+      @if (service.currentPost()?.content_reference) {
+        <div class="mb-4 flex items-center gap-3 rounded-xl border border-zinc-700/50 bg-zinc-800/40 p-3">
+          <div class="h-10 w-7 shrink-0 overflow-hidden rounded-lg border border-zinc-700">
+            <img [src]="posterUrl(service.currentPost()!.content_reference.poster_path)"
+              [alt]="service.currentPost()!.content_reference.title" class="h-full w-full object-cover" />
+          </div>
+          <div>
+            <p class="text-sm font-semibold text-white">{{ service.currentPost()!.content_reference.title }}</p>
+            <span class="rounded-md bg-zinc-700 px-1.5 py-0.5 text-[10px] uppercase text-zinc-400">
+              {{ service.currentPost()!.content_reference.media_type }}
+            </span>
+          </div>
+        </div>
+      }
+
+      @if (editingPost) {
+        <div class="space-y-3">
+          <input pInputText type="text" [(ngModel)]="editPostTitle" class="w-full" placeholder="Título..." />
+          <textarea pTextarea [(ngModel)]="editPostContent" rows="6" class="w-full" autoResize="true"></textarea>
+          <div class="flex gap-2">
+            <button type="button" (click)="saveEditPost()" [disabled]="service.saving()" class="dialog-btn dialog-btn-primary">
+              <i class="pi pi-check text-xs"></i>
+              {{ service.saving() ? 'Salvando...' : 'Salvar' }}
+            </button>
+            <button type="button" (click)="cancelEditPost()" class="dialog-btn dialog-btn-ghost">Cancelar</button>
+          </div>
+        </div>
+      } @else {
+        <h1 class="text-xl font-bold text-white sm:text-2xl">{{ service.currentPost()?.title }}</h1>
+        <div class="mt-5 leading-7 text-zinc-300 whitespace-pre-line">{{ service.currentPost()?.content }}</div>
+      }
+
+      <div class="mt-4 flex items-center gap-3 text-xs text-zinc-500" [class.mt-2]="!editingPost">
+        <div class="flex items-center gap-1.5">
+          <div class="flex h-5 w-5 items-center justify-center rounded-full bg-zinc-700 text-[10px] font-bold text-zinc-300">
+            {{ service.currentPost()!.user_username.charAt(0).toUpperCase() }}
+          </div>
+          {{ service.currentPost()?.user_username }}
+        </div>
+        <span>·</span>
+        <span>{{ postAge(service.currentPost()!.created_at) }}</span>
+        @if (isOwner(service.currentPost()?.user_username ?? '') && !editingPost) {
+          <span class="ml-auto flex gap-1">
+            <button type="button" (click)="startEditPost()"
+              class="rounded-lg px-2 py-1 text-zinc-500 transition hover:bg-zinc-800 hover:text-white">
+              <i class="pi pi-pencil text-[10px]"></i>
+            </button>
+            <button type="button" (click)="confirmDeletePost()"
+              class="rounded-lg px-2 py-1 text-red-500 transition hover:bg-red-500/10">
+              <i class="pi pi-trash text-[10px]"></i>
+            </button>
+          </span>
+        }
+      </div>
+
+      <!-- Like button -->
+      <div class="mt-6 flex items-center gap-4 border-t border-zinc-800 pt-4">
+        <button type="button" (click)="likePost()"
+          class="flex items-center gap-2 rounded-full border border-zinc-700 px-4 py-2 text-sm text-zinc-400 transition hover:border-red-500/50 hover:bg-red-500/10 hover:text-red-400">
+          <i class="pi pi-heart text-xs"></i>
+          {{ service.currentPost()?.likes_count }} curtida(s)
+        </button>
+        <span class="text-sm text-zinc-600">
+          <i class="pi pi-comment text-xs mr-1"></i>{{ service.currentPost()?.comments_count }} comentário(s)
+        </span>
+      </div>
+    </article>
+
+    <!-- Comments -->
+    <div class="mt-6">
+      <h2 class="mb-4 text-lg font-bold text-white">Comentários</h2>
+
+      <!-- New Comment -->
+      <div class="mb-6 rounded-2xl border border-zinc-800 bg-zinc-900 p-4">
+        <textarea pTextarea [(ngModel)]="newComment" rows="3" class="w-full"
+          placeholder="Escreva um comentário..." autoResize="true"></textarea>
+        <div class="mt-3 flex justify-end">
+          <button type="button" (click)="submitComment()"
+            [disabled]="service.saving() || !newComment.trim()"
+            class="flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-black transition hover:opacity-90 disabled:opacity-50">
+            <i class="pi pi-send text-xs"></i>
+            {{ service.saving() ? 'Enviando...' : 'Comentar' }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Loading comments -->
+      @if (service.loadingComments() && !service.comments().length) {
+        <div class="space-y-3">
+          @for (i of [1,2,3]; track i) {
+            <div class="rounded-2xl border border-zinc-800 bg-zinc-900 p-4 space-y-2">
+              <p-skeleton height="1rem" width="30%" />
+              <p-skeleton height="3rem" />
+            </div>
+          }
+        </div>
+      }
+
+      @else if (!service.comments().length) {
+        <div class="flex flex-col items-center gap-2 py-12 text-center">
+          <i class="pi pi-comment text-2xl text-zinc-700"></i>
+          <p class="text-sm text-zinc-600">Nenhum comentário ainda. Seja o primeiro!</p>
+        </div>
+      }
+
+      @else {
+        <div class="space-y-3">
+          @for (comment of service.comments(); track comment.id) {
+            <div class="group rounded-2xl border border-zinc-800/60 bg-zinc-900 p-4 transition hover:border-zinc-700">
+
+              <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-2 text-xs text-zinc-500">
+                  <div class="flex h-5 w-5 items-center justify-center rounded-full bg-zinc-700 text-[10px] font-bold text-zinc-300">
+                    {{ comment.user_username.charAt(0).toUpperCase() }}
+                  </div>
+                  <span class="font-medium text-zinc-400">{{ comment.user_username }}</span>
+                  <span>·</span>
+                  <span>{{ postAge(comment.created_at) }}</span>
+                </div>
+                @if (isOwner(comment.user_username)) {
+                  <div class="flex gap-1 opacity-0 transition group-hover:opacity-100">
+                    <button type="button" (click)="startEditComment(comment)"
+                      class="rounded-lg px-2 py-1 text-xs text-zinc-500 transition hover:bg-zinc-800 hover:text-white">
+                      <i class="pi pi-pencil text-[10px]"></i>
+                    </button>
+                    <button type="button" (click)="confirmDeleteComment(comment)"
+                      class="rounded-lg px-2 py-1 text-xs text-red-500 transition hover:bg-red-500/10">
+                      <i class="pi pi-trash text-[10px]"></i>
+                    </button>
+                  </div>
+                }
+              </div>
+
+              @if (editingCommentId === comment.id) {
+                <div class="space-y-2">
+                  <textarea pTextarea [(ngModel)]="editCommentText" rows="3" class="w-full" autoResize="true"></textarea>
+                  <div class="flex gap-2">
+                    <button type="button" (click)="saveEditComment()" [disabled]="service.saving()" class="dialog-btn dialog-btn-primary">
+                      <i class="pi pi-check text-[10px]"></i> Salvar
+                    </button>
+                    <button type="button" (click)="cancelEditComment()" class="dialog-btn dialog-btn-ghost">Cancelar</button>
+                  </div>
+                </div>
+              } @else {
+                <p class="text-sm leading-6 text-zinc-300">{{ comment.content }}</p>
+              }
+            </div>
+          }
+        </div>
+
+        @if (service.hasMoreComments()) {
+          <div class="mt-4 flex justify-center">
+            <button type="button" (click)="loadMoreComments()" [disabled]="service.loadingComments()"
+              class="flex items-center gap-2 rounded-xl border border-zinc-700 px-5 py-2.5 text-sm text-zinc-300 transition hover:bg-zinc-800 disabled:opacity-50">
+              <i class="pi pi-chevron-down text-xs"></i> Ver mais comentários
+            </button>
+          </div>
+        }
+      }
+    </div>
+  </div>
+}
