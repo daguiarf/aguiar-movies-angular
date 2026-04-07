@@ -1,59 +1,107 @@
-# AguiarMvAngular
+# Aguiar Movies — Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.6.
+Interface web para descoberta e discussão de filmes e séries. Consome a API REST do backend Django, integra dados do TMDB e oferece funcionalidades sociais como favoritos, watchlist, reviews e fórum.
 
-## Development server
+## Stack
 
-To start a local development server, run:
+| Camada | Tecnologia |
+|---|---|
+| Framework | Angular 21 (standalone components, signals) |
+| UI | PrimeNG 19 · Aura dark theme |
+| Estilos | Tailwind CSS 4 (zinc palette) |
+| Ícones | PrimeIcons |
+| HTTP | Angular HttpClient + interceptor JWT |
+| Containerização | Docker + Nginx |
 
-```bash
-ng serve
-```
+## Funcionalidades
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+- Listagem de filmes e séries populares com filtro por gênero e scroll infinito
+- Busca global com debounce automático (filmes, séries, pessoas)
+- Detalhe de filme/série — backdrop hero, elenco carrossel, trailer YouTube
+- Favoritos e Watchlist por usuário
+- Reviews com nota — criar e editar diretamente na página de detalhe
+- Fórum de discussões por conteúdo — posts e comentários com edição/exclusão própria
+- Notificações em tempo real via popover no navbar
+- Autenticação JWT (login · cadastro · refresh automático de token)
 
-## Code scaffolding
+## Pré-requisitos
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+- Node.js 20+
+- npm 10+
+- Backend [aguiar-mv-api](https://github.com/dfilho13/aguiar-mv-api) rodando
 
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+## Instalação local
 
 ```bash
-ng test
+# 1. Clone o repositório
+git clone https://github.com/dfilho13/aguiar-mv-angular.git
+cd aguiar-mv-angular
+
+# 2. Copie e ajuste as variáveis de ambiente
+cp .env.example .env
+
+# 3. Instale as dependências
+npm install
+
+# 4. Inicie o servidor de desenvolvimento
+npm start
 ```
 
-## Running end-to-end tests
+Acesse em `http://localhost:4200`.
 
-For end-to-end (e2e) testing, run:
+## Variáveis de ambiente
+
+Copie `.env.example` para `.env` e ajuste:
+
+| Variável | Descrição | Padrão |
+|---|---|---|
+| `API_URL` | URL base da API backend (sem barra final) | `http://localhost:8000` |
+
+> A variável é injetada em runtime pelo `docker-entrypoint.sh` via `window.__env`, portanto o build Docker não precisa ser refeito ao trocar a URL da API.
+
+## Scripts disponíveis
 
 ```bash
-ng e2e
+npm start          # servidor de desenvolvimento (porta 4200)
+npm run build      # build de produção → dist/
+npm run watch      # build incremental para desenvolvimento
+npm test           # testes unitários
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+## Docker
 
-## Additional Resources
+```bash
+# Build e start com Docker Compose
+docker compose up --build
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+# A aplicação ficará disponível em http://localhost:4200
+```
+
+O `compose.yaml` lê as variáveis do arquivo `.env` local e as repassa ao container.
+
+## Estrutura do projeto
+
+```
+src/
+├── app/
+│   ├── core/               # Guards, interceptors, utils, config de API
+│   ├── domain/             # Interfaces, models, enums
+│   ├── features/           # Módulos por funcionalidade
+│   │   ├── auth/           # Login, registro, AuthService
+│   │   ├── movies/         # Listagem e detalhe de filmes
+│   │   ├── tv/             # Listagem e detalhe de séries
+│   │   ├── person/         # Detalhe de pessoa/ator
+│   │   ├── search/         # Busca global
+│   │   ├── favorites/      # Favoritos do usuário
+│   │   ├── watchlist/      # Watchlist do usuário
+│   │   ├── reviews/        # Avaliações
+│   │   ├── forum/          # Posts e comentários
+│   │   └── notifications/  # Notificações
+│   └── shared/             # Componentes, diretivas e pipes reutilizáveis
+├── environments/           # Configuração de ambiente Angular
+└── styles.css              # Estilos globais e overrides PrimeNG
+```
+
+## Licença
+
+MIT
